@@ -1,0 +1,1243 @@
+<html lang="en"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NETFLIX BRUTE V7 V8 · PRIVATE PORTAL</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+    
+    <!-- Tailwind via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        night: '#030014',
+                        surface: '#0B0720',
+                        surfaceHover: '#141028',
+                        card: '#0F0B1F',
+                        neonPri: '#B829E0',
+                        neonSec: '#6E2CF5',
+                        neonGlow: '#C77DFF',
+                        accent: '#FF0A9A',
+                        success: '#00FFB2',
+                        danger: '#FF3B6F',
+                        warning: '#FFB347',
+                        info: '#3DC2FF',
+                        textMuted: '#8A7AA0'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Libraries -->
+    <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+
+    <style>
+        /* Global CSS & Animations */
+        body {
+            background-color: #030014;
+            color: #FFFFFF;
+            overflow: hidden;
+            cursor: none;
+        }
+
+        ::selection {
+            background: #B829E0;
+            color: white;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #030014;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #141028;
+            border-radius: 4px;
+            border: 1px solid #6E2CF5;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #B829E0;
+        }
+
+        /* Animations */
+        @keyframes breathe {
+            0% { box-shadow: 0 0 10px #6E2CF5, inset 0 0 10px #6E2CF5; border-color: rgba(110, 44, 245, 0.5); }
+            50% { box-shadow: 0 0 25px #B829E0, inset 0 0 15px #B829E0; border-color: rgba(184, 41, 224, 0.8); }
+            100% { box-shadow: 0 0 10px #6E2CF5, inset 0 0 10px #6E2CF5; border-color: rgba(110, 44, 245, 0.5); }
+        }
+        .neon-breathe {
+            animation: breathe 3s infinite alternate ease-in-out;
+        }
+
+        @keyframes pulse-ring {
+            0% { transform: scale(0.8); opacity: 0.5; }
+            100% { transform: scale(2); opacity: 0; }
+        }
+        .status-dot::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            background: inherit;
+            animation: pulse-ring 2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+        }
+
+        @keyframes scanline {
+            0% { transform: translateY(-100%); }
+            100% { transform: translateY(100vh); }
+        }
+        .scanline-effect::after {
+            content: "";
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 5px;
+            background: linear-gradient(to bottom, transparent, rgba(184, 41, 224, 0.3), transparent);
+            opacity: 0.1;
+            animation: scanline 8s linear infinite;
+            pointer-events: none;
+            z-index: 9999;
+        }
+
+        /* Range Slider Styling */
+        input[type=range] {
+            -webkit-appearance: none;
+            width: 100%;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 12px;
+            width: 12px;
+            border-radius: 50%;
+            background: #B829E0;
+            cursor: pointer;
+            margin-top: -4px;
+            box-shadow: 0 0 10px #B829E0;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 4px;
+            cursor: pointer;
+            background: #141028;
+            border-radius: 2px;
+        }
+
+        /* Checkbox Styling */
+        input[type="checkbox"] {
+            appearance: none;
+            background-color: transparent;
+            margin: 0;
+            font: inherit;
+            color: currentColor;
+            width: 1em;
+            height: 1em;
+            border: 1px solid #6E2CF5;
+            border-radius: 0.25em;
+            display: grid;
+            place-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        input[type="checkbox"]::before {
+            content: "";
+            width: 0.65em;
+            height: 0.65em;
+            transform: scale(0);
+            transition: 120ms transform ease-in-out;
+            box-shadow: inset 1em 1em #B829E0;
+            background-color: #B829E0;
+            transform-origin: center;
+            clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+        }
+        input[type="checkbox"]:checked {
+            border-color: #B829E0;
+            box-shadow: 0 0 10px rgba(184, 41, 224, 0.3);
+        }
+        input[type="checkbox"]:checked::before {
+            transform: scale(1);
+        }
+
+        /* Custom Cursor */
+        #cursor-dot {
+            width: 6px; height: 6px;
+            background: #fff;
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 10000;
+            transform: translate(-50%, -50%);
+            transition: width 0.2s, height 0.2s, background 0.2s;
+        }
+        #cursor-ring {
+            width: 30px; height: 30px;
+            border: 1px solid rgba(184, 41, 224, 0.5);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-50%, -50%);
+            transition: width 0.2s, height 0.2s, border-color 0.2s;
+            box-shadow: 0 0 15px rgba(110, 44, 245, 0.2);
+        }
+
+        /* Utility classes */
+        .glass-panel {
+            background: rgba(15, 11, 31, 0.6);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(110, 44, 245, 0.2);
+        }
+        
+        .text-glow { text-shadow: 0 0 10px rgba(255, 255, 255, 0.5); }
+        .text-glow-neon { text-shadow: 0 0 15px #B829E0; }
+
+        /* Shimmer Loading */
+        .shimmer {
+            background: #141028;
+            background-image: linear-gradient(to right, #141028 0%, #1f1a3a 20%, #141028 40%, #141028 100%);
+            background-repeat: no-repeat;
+            background-size: 800px 100%; 
+            animation-duration: 1.5s;
+            animation-fill-mode: forwards; 
+            animation-iteration-count: infinite;
+            animation-name: placeholderShimmer;
+            animation-timing-function: linear;
+        }
+        @keyframes placeholderShimmer {
+            0% { background-position: -468px 0; }
+            100% { background-position: 468px 0; }
+        }
+
+        /* Visualizer Bars */
+        .viz-bar {
+            width: 4px;
+            background: #B829E0;
+            border-radius: 2px;
+            transition: height 0.1s ease;
+            box-shadow: 0 0 8px #B829E0;
+        }
+    </style>
+</head>
+<body class="font-sans antialiased text-sm scanline-effect">
+
+    <!-- Custom Cursor -->
+    <div id="cursor-dot"></div>
+    <div id="cursor-ring"></div>
+
+    <!-- Particle Background -->
+    <div id="particles-js" class="fixed inset-0 pointer-events-none z-0"></div>
+
+    <!-- Audio Elements (Hidden) -->
+    <audio id="audio1" src="https://files.catbox.moe/hc4hm9.mp3" crossorigin="anonymous" preload="auto"></audio>
+    <audio id="audio2" src="https://files.catbox.moe/1nro1x.mp3" crossorigin="anonymous" preload="auto"></audio>
+
+    <!-- ========================================== -->
+    <!-- 1. SPLASH SCREEN ACCESS SYSTEM -->
+    <!-- ========================================== -->
+    <div id="splash-screen" class="fixed inset-0 z-[100] flex items-center justify-center bg-night/90 backdrop-blur-xl transition-all duration-700">
+        <div class="relative w-full max-w-md p-8 glass-panel rounded-2xl neon-breathe flex flex-col items-center text-center transform transition-transform duration-500 scale-100" id="access-card">
+            <!-- Admin small circle -->
+            <div class="absolute -top-5 -right-5 w-12 h-12 rounded-full border-2 border-neonPri overflow-hidden shadow-[0_0_15px_#B829E0]">
+                <img src="https://i.ibb.co/vCNyLNSL/x.jpg" alt="Admin" class="w-full h-full object-cover">
+            </div>
+
+            <h1 class="text-4xl font-semibold tracking-tighter text-white text-glow-neon mb-1">NETFLIX BRUTE V7</h1>
+            <p class="text-xs text-neonSec tracking-[0.2em] mb-8 uppercase">Private Tools · V8 Black Edition</p>
+
+            <div class="w-full space-y-4">
+                <div class="relative group">
+                    <iconify-icon icon="solar:key-minimalistic-square-linear" class="absolute left-4 top-1/2 -translate-y-1/2 text-textMuted text-lg group-focus-within:text-neonPri transition-colors"></iconify-icon>
+                    <input type="password" id="access-key" placeholder="ENTER ACCESS KEY" class="w-full bg-surfaceHover/50 border border-white/10 rounded-lg py-3 pl-12 pr-4 text-white text-sm focus:outline-none focus:border-neonPri focus:ring-1 focus:ring-neonPri/50 transition-all placeholder:text-textMuted tracking-widest text-center" autocomplete="off">
+                </div>
+                
+                <button id="btn-unlock" class="w-full relative overflow-hidden group bg-gradient-to-r from-neonSec to-neonPri p-[1px] rounded-lg">
+                    <div class="absolute inset-0 bg-white/20 group-hover:translate-x-full transition-transform duration-500 ease-out -skew-x-12 -ml-4 w-1/4"></div>
+                    <div class="bg-surface hover:bg-transparent transition-colors duration-300 w-full rounded-[7px] py-3 flex items-center justify-center gap-2">
+                        <iconify-icon icon="solar:rocket-linear" class="text-lg"></iconify-icon>
+                        <span class="font-semibold tracking-wide text-xs">UNLOCK PORTAL</span>
+                    </div>
+                </button>
+            </div>
+
+            <div id="loading-bar-container" class="w-full h-1 bg-surfaceHover rounded-full mt-6 hidden overflow-hidden">
+                <div id="loading-bar" class="h-full bg-gradient-to-r from-neonSec to-neonPri w-0 transition-all duration-300 shadow-[0_0_10px_#B829E0]"></div>
+            </div>
+            <p id="access-msg" class="text-xs mt-4 h-4 text-danger opacity-0 transition-opacity font-mono"></p>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MAIN APPLICATION (Hidden Initially) -->
+    <!-- ========================================== -->
+    <div id="main-app" class="relative z-10 w-full h-screen flex flex-col hidden opacity-0 transition-opacity duration-1000">
+        
+        <!-- NAVBAR -->
+        <nav class="h-16 w-full glass-panel border-b-0 border-white/5 flex items-center justify-between px-6 flex-shrink-0">
+            <!-- Left: Logo -->
+            <div class="flex items-center gap-3 cursor-pointer group">
+                <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-neonPri to-neonSec flex items-center justify-center shadow-[0_0_15px_rgba(184,41,224,0.4)] group-hover:scale-110 transition-transform">
+                    <iconify-icon icon="solar:moon-sleep-linear" class="text-white text-lg"></iconify-icon>
+                </div>
+                <div class="flex flex-col">
+                    <span class="font-semibold tracking-tighter text-lg leading-none text-glow">NETFLIX BRUTE V7</span>
+                    <span class="text-[0.65rem] text-neonSec font-mono tracking-widest leading-none mt-1">V8.0.0</span>
+                </div>
+            </div>
+
+            <!-- Center: Music Player -->
+            <div class="hidden md:flex items-center gap-4 bg-surface/50 border border-white/5 rounded-full py-1.5 px-4 min-w-[300px]">
+                <button id="music-toggle" class="w-8 h-8 rounded-full bg-surfaceHover flex items-center justify-center border border-white/10 hover:border-neonPri hover:text-neonPri transition-all shadow-[0_0_10px_rgba(0,0,0,0.5)]">
+                    <iconify-icon icon="solar:play-linear" id="music-icon" class="text-sm"></iconify-icon>
+                </button>
+                
+                <div class="flex-1 flex flex-col justify-center">
+                    <div class="flex justify-between items-end mb-1">
+                        <span id="song-title" class="text-[0.65rem] text-textSecondary font-mono truncate max-w-[120px]">NETFLIX BRUTE V7 Theme</span>
+                        <span id="song-time" class="text-[0.6rem] text-textMuted font-mono">0:00 / 0:00</span>
+                    </div>
+                    <div class="w-full h-1 bg-surfaceHover rounded-full overflow-hidden cursor-pointer" id="progress-container">
+                        <div id="progress-bar" class="h-full bg-neonPri w-0 shadow-[0_0_5px_#B829E0]"></div>
+                    </div>
+                </div>
+
+                <!-- Visualizer Simulation -->
+                <div class="flex items-end gap-[2px] h-4 w-12" id="visualizer">
+                    <div class="viz-bar h-[20%]"></div>
+                    <div class="viz-bar h-[50%]"></div>
+                    <div class="viz-bar h-[80%]"></div>
+                    <div class="viz-bar h-[40%]"></div>
+                    <div class="viz-bar h-[60%]"></div>
+                </div>
+
+                <div class="flex items-center gap-2 group relative">
+                    <iconify-icon icon="solar:volume-loud-linear" class="text-textMuted text-xs hover:text-white cursor-pointer"></iconify-icon>
+                    <div class="absolute right-0 top-full mt-2 w-24 p-2 glass-panel rounded-lg hidden group-hover:block z-50">
+                        <input type="range" id="volume-slider" min="0" max="1" step="0.01" value="0.5">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Admin & Status -->
+            <div class="flex items-center gap-5">
+                <div class="hidden lg:flex items-center gap-2">
+                    <div class="relative flex h-2 w-2">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-success opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-2 w-2 bg-success"></span>
+                    </div>
+                    <span class="text-xs font-mono text-textSecondary">SYS_ONLINE</span>
+                </div>
+                
+                <div class="hidden lg:block w-px h-4 bg-white/10"></div>
+                <span id="server-time" class="hidden md:block text-xs font-mono text-textMuted w-16 text-center"></span>
+                
+                <div class="flex items-center gap-3 pl-2 border-l border-white/10 cursor-pointer" id="profile-trigger">
+                    <div class="flex flex-col items-end hidden sm:flex">
+                        <span class="text-xs font-semibold">Diki</span>
+                        <span class="text-[0.6rem] text-neonPri border border-neonPri/30 bg-neonPri/10 px-1 rounded uppercase tracking-wider">VIP Black</span>
+                    </div>
+                    <div class="w-9 h-9 rounded-full border border-neonSec p-[2px] relative">
+                        <div class="absolute inset-0 rounded-full border border-neonPri animate-ping opacity-20"></div>
+                        <img src="https://i.ibb.co/vCNyLNSL/x.jpg" class="w-full h-full rounded-full object-cover">
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- MAIN CONTENT AREA -->
+        <main class="flex-1 overflow-x-hidden overflow-y-auto relative p-4 lg:p-6" id="main-scroll">
+            
+            <!-- VIEW 1: DASHBOARD (Default) -->
+            <div id="view-dashboard" class="max-w-7xl mx-auto space-y-6 transition-all duration-500">
+                
+                <!-- Stats Row -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <!-- Stat 1 -->
+                    <div class="glass-panel p-5 rounded-xl relative overflow-hidden group hover:-translate-y-1 transition-transform duration-300 hover:shadow-[0_0_20px_rgba(184,41,224,0.15)]">
+                        <div class="absolute -right-4 -top-4 w-24 h-24 bg-neonPri/10 rounded-full blur-2xl group-hover:bg-neonPri/20 transition-colors"></div>
+                        <div class="flex justify-between items-start mb-2 relative z-10">
+                            <div>
+                                <p class="text-[0.65rem] text-textMuted font-mono uppercase tracking-widest">Total Accounts</p>
+                                <h3 class="text-2xl font-semibold tracking-tight text-white mt-1 counter" data-target="24847">0</h3>
+                            </div>
+                            <div class="w-10 h-10 rounded-lg bg-surface flex items-center justify-center border border-white/5 text-neonPri">
+                                <iconify-icon icon="solar:users-group-two-rounded-linear" class="text-xl"></iconify-icon>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2 text-xs relative z-10">
+                            <span class="text-success flex items-center"><iconify-icon icon="solar:arrow-right-up-linear"></iconify-icon> +18%</span>
+                            <span class="text-textMuted">vs last week</span>
+                        </div>
+                    </div>
+                    <!-- Stat 2 -->
+                    <div class="glass-panel p-5 rounded-xl relative overflow-hidden group hover:-translate-y-1 transition-transform duration-300 hover:shadow-[0_0_20px_rgba(0,255,178,0.1)]">
+                        <div class="absolute -right-4 -top-4 w-24 h-24 bg-success/5 rounded-full blur-2xl group-hover:bg-success/10 transition-colors"></div>
+                        <div class="flex justify-between items-start mb-2 relative z-10">
+                            <div>
+                                <p class="text-[0.65rem] text-textMuted font-mono uppercase tracking-widest">Valid Hit</p>
+                                <h3 class="text-2xl font-semibold tracking-tight text-success mt-1 counter" data-target="15234">0</h3>
+                            </div>
+                            <div class="w-10 h-10 rounded-lg bg-surface flex items-center justify-center border border-white/5 text-success">
+                                <iconify-icon icon="solar:check-circle-linear" class="text-xl"></iconify-icon>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2 text-xs relative z-10">
+                            <span class="text-success flex items-center"><iconify-icon icon="solar:arrow-right-up-linear"></iconify-icon> +24%</span>
+                            <span class="text-textMuted">conversion</span>
+                        </div>
+                    </div>
+                    <!-- Stat 3 -->
+                    <div class="glass-panel p-5 rounded-xl relative overflow-hidden group hover:-translate-y-1 transition-transform duration-300 hover:shadow-[0_0_20px_rgba(61,194,255,0.1)]">
+                        <div class="flex justify-between items-start mb-2 relative z-10">
+                            <div>
+                                <p class="text-[0.65rem] text-textMuted font-mono uppercase tracking-widest">CTP Success</p>
+                                <h3 class="text-2xl font-semibold tracking-tight text-white mt-1 counter" data-target="6891">0</h3>
+                            </div>
+                            <div class="w-10 h-10 rounded-lg bg-surface flex items-center justify-center border border-white/5 text-info">
+                                <iconify-icon icon="solar:play-circle-linear" class="text-xl"></iconify-icon>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2 text-xs relative z-10">
+                            <span class="text-info flex items-center"><iconify-icon icon="solar:arrow-right-up-linear"></iconify-icon> +32%</span>
+                            <span class="text-textMuted">generation</span>
+                        </div>
+                    </div>
+                    <!-- Stat 4 -->
+                    <div class="glass-panel p-5 rounded-xl relative overflow-hidden group hover:-translate-y-1 transition-transform duration-300 hover:shadow-[0_0_20px_rgba(255,59,111,0.1)]">
+                        <div class="flex justify-between items-start mb-2 relative z-10">
+                            <div>
+                                <p class="text-[0.65rem] text-textMuted font-mono uppercase tracking-widest">Active Queue</p>
+                                <h3 class="text-2xl font-semibold tracking-tight text-white mt-1 counter" data-target="2456">0</h3>
+                            </div>
+                            <div class="w-10 h-10 rounded-lg bg-surface flex items-center justify-center border border-white/5 text-danger">
+                                <iconify-icon icon="solar:bolt-linear" class="text-xl"></iconify-icon>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2 text-xs relative z-10">
+                            <span class="text-danger flex items-center"><iconify-icon icon="solar:arrow-right-down-linear"></iconify-icon> -8%</span>
+                            <span class="text-textMuted">load balance</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Status Bar -->
+                <div class="w-full glass-panel rounded-lg p-3 flex flex-wrap items-center justify-between text-[0.65rem] font-mono text-textMuted gap-4 border border-white/5 bg-surface/30">
+                    <div class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-success status-dot relative"></span> API: ONLINE (200ms)</div>
+                    <div class="flex items-center gap-2"><iconify-icon icon="solar:server-linear"></iconify-icon> Proxy Pool: 1,234 Active</div>
+                    <div class="flex items-center gap-2"><iconify-icon icon="solar:database-linear"></iconify-icon> DB: SYNCED</div>
+                    <div class="flex items-center gap-2"><iconify-icon icon="solar:shield-keyhole-linear"></iconify-icon> Session: AES-256</div>
+                    <div class="flex items-center gap-2"><iconify-icon icon="solar:history-linear"></iconify-icon> Last Scan: Just now</div>
+                </div>
+
+                <!-- Menu Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                    
+                    <!-- Menu Item (Standard) -->
+                    <div class="glass-panel p-6 rounded-2xl group hover:scale-[1.02] hover:shadow-[0_0_30px_rgba(184,41,224,0.15)] transition-all duration-300 cursor-pointer border border-white/5 hover:border-neonPri/50 flex flex-col justify-between min-h-[180px]" onclick="showToast('Module initializing...')">
+                        <div>
+                            <div class="w-12 h-12 rounded-xl bg-surface border border-white/10 flex items-center justify-center text-neonPri mb-4 group-hover:scale-110 group-hover:bg-neonPri group-hover:text-white transition-all shadow-lg">
+                                <iconify-icon icon="solar:videocamera-record-linear" class="text-2xl"></iconify-icon>
+                            </div>
+                            <h3 class="text-base font-semibold tracking-tight text-white mb-1 group-hover:text-neonGlow transition-colors"> AUTO ADD TRIAL CCV</h3>
+                            <p class="text-xs text-textMuted line-clamp-2">Auto generate premium accounts with custom proxy routing and thread management.</p>
+                        </div>
+                    </div>
+
+                    <div class="glass-panel p-6 rounded-2xl group hover:scale-[1.02] hover:shadow-[0_0_30px_rgba(184,41,224,0.15)] transition-all duration-300 cursor-pointer border border-white/5 hover:border-neonPri/50 flex flex-col justify-between min-h-[180px]" onclick="showToast('Module initializing...')">
+                        <div>
+                            <div class="w-12 h-12 rounded-xl bg-surface border border-white/10 flex items-center justify-center text-info mb-4 group-hover:scale-110 group-hover:bg-info group-hover:text-white transition-all shadow-lg">
+                                <iconify-icon icon="solar:letter-linear" class="text-2xl"></iconify-icon>
+                            </div>
+                            <h3 class="text-base font-semibold tracking-tight text-white mb-1">AUTO CTP NETFLIX COOKIES V7</h3>
+                            <p class="text-xs text-textMuted line-clamp-2">Bulk replace domains, keep or random pass. Supports custom temp mail APIs.</p>
+                        </div>
+                    </div>
+
+                    <div class="glass-panel p-6 rounded-2xl group hover:scale-[1.02] hover:shadow-[0_0_30px_rgba(184,41,224,0.15)] transition-all duration-300 cursor-pointer border border-white/5 hover:border-neonPri/50 flex flex-col justify-between min-h-[180px]" onclick="showToast('Module initializing...')">
+                        <div>
+                            <div class="w-12 h-12 rounded-xl bg-surface border border-white/10 flex items-center justify-center text-warning mb-4 group-hover:scale-110 group-hover:bg-warning group-hover:text-night transition-all shadow-lg">
+                                <iconify-icon icon="solar:key-linear" class="text-2xl"></iconify-icon>
+                            </div>
+                            <h3 class="text-base font-semibold tracking-tight text-white mb-1"> AUTO CHANGE PASSWORD NETFLIX</h3>
+                            <p class="text-xs text-textMuted line-clamp-2">Complex generation with cookie saving capabilities. Auto strength meter included.</p>
+                        </div>
+                    </div>
+
+                    <!-- MENU 4: AUTO CHECKER ACCOUNT NETFLIX (Triggers main view switch) -->
+                    <div class="glass-panel p-6 rounded-2xl group hover:scale-[1.02] hover:shadow-[0_0_30px_rgba(0,255,178,0.2)] transition-all duration-300 cursor-pointer border border-white/10 hover:border-success/50 flex flex-col justify-between min-h-[180px] relative overflow-hidden" onclick="switchView('view-scanner')">
+                        <div class="absolute inset-0 bg-gradient-to-br from-success/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                        <div class="relative z-10">
+                            <div class="flex justify-between items-start">
+                                <div class="w-12 h-12 rounded-xl bg-surface border border-success/30 flex items-center justify-center text-success mb-4 group-hover:scale-110 group-hover:bg-success group-hover:text-night transition-all shadow-[0_0_15px_rgba(0,255,178,0.2)]">
+                                    <iconify-icon icon="solar:radar-linear" class="text-2xl"></iconify-icon>
+                                </div>
+                                <span class="text-[0.6rem] bg-success/20 text-success px-2 py-1 rounded font-mono border border-success/30 animate-pulse">RECOMMENDED</span>
+                            </div>
+                            <h3 class="text-base font-semibold tracking-tight text-white mb-1 group-hover:text-success transition-colors">AUTO CHECKER NETFLIX ACCOUNT</h3>
+                            <p class="text-xs text-textMuted">Full capture, cookies extraction, billing history, payment grabber.</p>
+                        </div>
+                    </div>
+
+                    <div class="glass-panel p-6 rounded-2xl group hover:scale-[1.02] hover:shadow-[0_0_30px_rgba(184,41,224,0.15)] transition-all duration-300 cursor-pointer border border-white/5 hover:border-neonPri/50 flex flex-col justify-between min-h-[180px]" onclick="showToast('Module initializing...')">
+                        <div>
+                            <div class="w-12 h-12 rounded-xl bg-surface border border-white/10 flex items-center justify-center text-neonSec mb-4 group-hover:scale-110 group-hover:bg-neonSec group-hover:text-white transition-all shadow-lg">
+                                <iconify-icon icon="solar:cookie-linear" class="text-2xl"></iconify-icon>
+                            </div>
+                            <h3 class="text-base font-semibold tracking-tight text-white mb-1"> COOKIES EXTRACTOR NETFLIX</h3>
+                            <p class="text-xs text-textMuted line-clamp-2">Validate, convert and manage Netscape/JSON cookies. Backup supported.</p>
+                        </div>
+                    </div>
+
+                    <div class="glass-panel p-6 rounded-2xl group hover:scale-[1.02] hover:shadow-[0_0_30px_rgba(184,41,224,0.15)] transition-all duration-300 cursor-pointer border border-white/5 hover:border-neonPri/50 flex flex-col justify-between min-h-[180px]" onclick="showToast('Module initializing...')">
+                        <div>
+                            <div class="w-12 h-12 rounded-xl bg-surface border border-white/10 flex items-center justify-center text-accent mb-4 group-hover:scale-110 group-hover:bg-accent group-hover:text-white transition-all shadow-lg">
+                                <iconify-icon icon="solar:database-linear" class="text-2xl"></iconify-icon>
+                            </div>
+                            <h3 class="text-base font-semibold tracking-tight text-white mb-1">MEGA SCANNER 100K+</h3>
+                            <p class="text-xs text-textMuted line-clamp-2">Handle up to 500MB combo lists with IndexedDB storage and auto chunking.</p>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- ========================================== -->
+            <!-- VIEW 2: DEEP SCANNER PRO (The Detailed Menu) -->
+            <!-- ========================================== -->
+            <div id="view-scanner" class="hidden max-w-[1600px] mx-auto flex-col gap-6 transition-all duration-500 opacity-0 transform translate-y-4">
+                
+                <!-- Header for Scanner -->
+                <div class="flex items-center justify-between glass-panel p-4 rounded-xl border border-white/5">
+                    <div class="flex items-center gap-4">
+                        <button onclick="switchView('view-dashboard')" class="w-8 h-8 rounded-lg bg-surface hover:bg-surfaceHover flex items-center justify-center transition-colors border border-white/10 hover:border-neonPri">
+                            <iconify-icon icon="solar:alt-arrow-left-linear"></iconify-icon>
+                        </button>
+                        <div>
+                            <h2 class="text-lg font-semibold tracking-tight text-white flex items-center gap-2">
+                                <iconify-icon icon="solar:radar-linear" class="text-success"></iconify-icon>
+                                DEEP SCANNER PRO
+                            </h2>
+                            <p class="text-[0.65rem] text-textMuted font-mono">Module Active · Capture Engine v8.2</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-2">
+                        <button class="px-4 py-2 rounded-lg bg-surface border border-white/10 text-xs font-semibold hover:bg-surfaceHover transition-colors flex items-center gap-2">
+                            <iconify-icon icon="solar:settings-linear"></iconify-icon> Config
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 3 Column Layout -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    
+                    <!-- LEFT COL: CONTROL PANEL (col-span-3) -->
+                    <div class="lg:col-span-3 space-y-4 flex flex-col">
+                        
+                        <!-- Upload Area -->
+                        <div class="glass-panel p-5 rounded-xl border border-white/5 border-dashed hover:border-neonPri/50 transition-colors cursor-pointer text-center group bg-surface/30">
+                            <div class="w-12 h-12 rounded-full bg-surface border border-white/10 mx-auto flex items-center justify-center text-textMuted group-hover:text-neonPri group-hover:scale-110 transition-all mb-3">
+                                <iconify-icon icon="solar:cloud-upload-linear" class="text-2xl"></iconify-icon>
+                            </div>
+                            <p class="text-sm font-semibold mb-1">Drag &amp; Drop Combo</p>
+                            <p class="text-[0.65rem] text-textMuted">Support: .txt, .csv (Max 100MB)</p>
+                            <div class="mt-3 text-xs text-info font-mono hidden group-hover:block">Click to browse</div>
+                        </div>
+
+                        <!-- Mode Options -->
+                        <div class="glass-panel p-4 rounded-xl border border-white/5 space-y-3">
+                            <h3 class="text-xs font-mono text-textMuted uppercase mb-2">Capture Modes</h3>
+                            <label class="flex items-center gap-3 text-sm cursor-pointer hover:text-white text-textSecondary">
+                                <input type="checkbox" checked=""> Basic Validation
+                            </label>
+                            <label class="flex items-center gap-3 text-sm cursor-pointer hover:text-white text-textSecondary">
+                                <input type="checkbox" checked=""> Full Profile Capture
+                            </label>
+                            <label class="flex items-center gap-3 text-sm cursor-pointer hover:text-white text-textSecondary">
+                                <input type="checkbox" checked=""> Cookies Extraction
+                            </label>
+                            <label class="flex items-center gap-3 text-sm cursor-pointer hover:text-white text-textSecondary">
+                                <input type="checkbox"> Payment Method Grab
+                            </label>
+                        </div>
+
+                        <!-- Thread Config -->
+                        <div class="glass-panel p-4 rounded-xl border border-white/5 space-y-4">
+                            <div class="flex justify-between items-center">
+                                <span class="text-xs font-mono text-textMuted uppercase">Bot Threads</span>
+                                <span class="text-xs font-mono text-neonPri bg-neonPri/10 px-2 rounded" id="thread-val">150</span>
+                            </div>
+                            <input type="range" min="1" max="500" value="150" oninput="document.getElementById('thread-val').innerText = this.value">
+                            
+                            <div class="flex justify-between items-center mt-4">
+                                <span class="text-xs font-mono text-textMuted uppercase">Timeout (s)</span>
+                                <span class="text-xs font-mono text-neonSec bg-neonSec/10 px-2 rounded" id="timeout-val">15</span>
+                            </div>
+                            <input type="range" min="5" max="60" value="15" oninput="document.getElementById('timeout-val').innerText = this.value" style="--thumb-color: #6E2CF5;">
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="grid grid-cols-2 gap-2 mt-auto">
+                            <button id="btn-start-scan" class="col-span-2 py-3 rounded-lg bg-gradient-to-r from-success/80 to-success/60 text-night font-semibold text-xs tracking-wider flex items-center justify-center gap-2 hover:opacity-90 transition-opacity shadow-[0_0_15px_rgba(0,255,178,0.3)]">
+                                <iconify-icon icon="solar:play-linear" class="text-lg"></iconify-icon> START SCAN
+                            </button>
+                            <button class="py-2 rounded-lg bg-surface border border-warning/30 text-warning text-xs font-semibold hover:bg-warning/10 transition-colors flex items-center justify-center gap-1">
+                                <iconify-icon icon="solar:pause-linear"></iconify-icon> PAUSE
+                            </button>
+                            <button class="py-2 rounded-lg bg-surface border border-danger/30 text-danger text-xs font-semibold hover:bg-danger/10 transition-colors flex items-center justify-center gap-1">
+                                <iconify-icon icon="solar:stop-linear"></iconify-icon> STOP
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- CENTER COL: LIVE STATS (col-span-5) -->
+                    <div class="lg:col-span-5 space-y-4">
+                        <div class="glass-panel p-6 rounded-xl border border-white/5 relative overflow-hidden h-full flex flex-col justify-center">
+                            
+                            <!-- Big Circular Progress (Simulated with CSS/SVG for pure HTML/Tailwind) -->
+                            <div class="flex justify-center mb-6">
+                                <div class="relative w-48 h-48 flex items-center justify-center">
+                                    <svg class="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
+                                        <circle cx="50" cy="50" r="45" fill="none" stroke="#141028" stroke-width="8"></circle>
+                                        <circle id="scan-circle" cx="50" cy="50" r="45" fill="none" stroke="#B829E0" stroke-width="8" stroke-dasharray="283" stroke-dashoffset="200" stroke-linecap="round" class="transition-all duration-1000 ease-out shadow-[0_0_10px_#B829E0]"></circle>
+                                    </svg>
+                                    <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                                        <span class="text-3xl font-semibold tracking-tighter" id="scan-percent">28%</span>
+                                        <span class="text-xs text-textMuted font-mono" id="scan-fraction">1,400 / 5,000</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Live Counters -->
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
+                                <div class="bg-surface/50 rounded-lg p-3 border border-white/5 text-center">
+                                    <iconify-icon icon="solar:check-circle-linear" class="text-success mb-1 text-lg"></iconify-icon>
+                                    <div class="text-sm font-semibold" id="count-live">0</div>
+                                </div>
+                                <div class="bg-surface/50 rounded-lg p-3 border border-white/5 text-center">
+                                    <iconify-icon icon="solar:close-circle-linear" class="text-danger mb-1 text-lg"></iconify-icon>
+                                    <div class="text-sm font-semibold" id="count-dead">0</div>
+                                </div>
+                                <div class="bg-surface/50 rounded-lg p-3 border border-white/5 text-center">
+                                    <iconify-icon icon="solar:cookie-linear" class="text-neonPri mb-1 text-lg"></iconify-icon>
+                                    <div class="text-sm font-semibold" id="count-cookie">0</div>
+                                </div>
+                                <div class="bg-surface/50 rounded-lg p-3 border border-white/5 text-center">
+                                    <iconify-icon icon="solar:danger-triangle-linear" class="text-warning mb-1 text-lg"></iconify-icon>
+                                    <div class="text-sm font-semibold" id="count-error">0</div>
+                                </div>
+                            </div>
+
+                            <!-- Info Bar -->
+                            <div class="flex justify-between items-center text-[0.65rem] font-mono text-textMuted border-t border-white/5 pt-4">
+                                <span>Speed: <span class="text-white">23.5/s</span></span>
+                                <span>Elapsed: <span class="text-white">00:05:23</span></span>
+                                <span>ETA: <span class="text-white">00:02:15</span></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- RIGHT COL: ANALYTICS (col-span-4) -->
+                    <div class="lg:col-span-4 space-y-4 flex flex-col">
+                        <div class="glass-panel p-4 rounded-xl border border-white/5 flex-1">
+                            <h3 class="text-xs font-mono text-textMuted uppercase mb-3">Top Countries</h3>
+                            <div class="space-y-3" id="country-bars">
+                                <!-- Filled by JS -->
+                                <div class="flex items-center text-xs">
+                                    <span class="w-6 font-mono">US</span>
+                                    <div class="flex-1 ml-2 mr-3 bg-surface h-2 rounded-full overflow-hidden">
+                                        <div class="bg-info h-full w-[42%]"></div>
+                                    </div>
+                                    <span class="text-textMuted font-mono">42%</span>
+                                </div>
+                                <div class="flex items-center text-xs">
+                                    <span class="w-6 font-mono">GB</span>
+                                    <div class="flex-1 ml-2 mr-3 bg-surface h-2 rounded-full overflow-hidden">
+                                        <div class="bg-neonSec h-full w-[22%]"></div>
+                                    </div>
+                                    <span class="text-textMuted font-mono">22%</span>
+                                </div>
+                                <div class="flex items-center text-xs">
+                                    <span class="w-6 font-mono">CA</span>
+                                    <div class="flex-1 ml-2 mr-3 bg-surface h-2 rounded-full overflow-hidden">
+                                        <div class="bg-neonPri h-full w-[16%]"></div>
+                                    </div>
+                                    <span class="text-textMuted font-mono">16%</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="glass-panel p-4 rounded-xl border border-white/5 h-48 relative">
+                            <h3 class="text-xs font-mono text-textMuted uppercase mb-2 absolute z-10">Plan Dist</h3>
+                            <div class="w-full h-full relative" style="height: 120px; width: 100%; display: flex; justify-content: center; align-items: center;">
+                                <canvas id="planChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- BOTTOM ROW: RESULTS TABLE (col-span-12) -->
+                    <div class="lg:col-span-12 glass-panel rounded-xl border border-white/5 overflow-hidden flex flex-col h-[500px]">
+                        
+                        <!-- Tabs -->
+                        <div class="flex border-b border-white/5 bg-surface/30">
+                            <button class="px-6 py-3 text-xs font-semibold text-white border-b-2 border-neonPri bg-surfaceHover/50 transition-colors" data-tab="all">📋 ALL (<span id="tab-all-count">0</span>)</button>
+                            <button class="px-6 py-3 text-xs font-semibold text-textMuted hover:text-white border-b-2 border-transparent hover:border-white/20 transition-colors" data-tab="live">✅ LIVE (<span id="tab-live-count">0</span>)</button>
+                            <button class="px-6 py-3 text-xs font-semibold text-textMuted hover:text-white border-b-2 border-transparent hover:border-white/20 transition-colors" data-tab="dead">❌ DEAD (<span id="tab-dead-count">0</span>)</button>
+                            <button class="px-6 py-3 text-xs font-semibold text-textMuted hover:text-white border-b-2 border-transparent hover:border-white/20 transition-colors" data-tab="cookie">🍪 COOKIE (<span id="tab-cookie-count">0</span>)</button>
+                            
+                            <div class="ml-auto flex items-center pr-4 gap-2">
+                                <button class="p-1.5 rounded bg-surface border border-white/10 text-textMuted hover:text-white" title="Export"><iconify-icon icon="solar:download-linear"></iconify-icon></button>
+                                <div class="relative">
+                                    <iconify-icon icon="solar:magnifer-linear" class="absolute left-2 top-1/2 -translate-y-1/2 text-textMuted text-xs"></iconify-icon>
+                                    <input type="text" placeholder="Search..." class="bg-surface border border-white/10 rounded py-1 pl-7 pr-2 text-xs text-white focus:outline-none focus:border-neonPri w-32 focus:w-48 transition-all">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Table Container -->
+                        <div class="flex-1 overflow-auto custom-scrollbar relative bg-night/20">
+                            <table class="w-full text-left border-collapse text-xs whitespace-nowrap">
+                                <thead class="sticky top-0 bg-surface/90 backdrop-blur z-10 border-b border-white/5 text-[0.65rem] font-mono text-textMuted uppercase tracking-wider">
+                                    <tr>
+                                        <th class="p-3 w-10 text-center"><input type="checkbox"></th>
+                                        <th class="p-3">Email</th>
+                                        <th class="p-3">Password</th>
+                                        <th class="p-3">Status</th>
+                                        <th class="p-3">Plan</th>
+                                        <th class="p-3">Country</th>
+                                        <th class="p-3">Cookies</th>
+                                        <th class="p-3 text-right">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="results-table-body" class="divide-y divide-white/5">
+                                    <!-- Rows generated by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- SIDE PANEL: PROFILE (Hidden Right) -->
+    <!-- ========================================== -->
+    <div id="profile-overlay" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-40 hidden opacity-0 transition-opacity"></div>
+    <aside id="profile-sidebar" class="fixed top-0 right-0 h-full w-80 glass-panel border-l border-white/10 z-50 transform translate-x-full transition-transform duration-300 flex flex-col">
+        <div class="p-6 border-b border-white/5 flex justify-between items-center bg-surface/50">
+            <h2 class="font-semibold tracking-tight">Creator Profile</h2>
+            <button id="close-profile" class="text-textMuted hover:text-white p-1"><iconify-icon icon="solar:close-circle-linear" class="text-xl"></iconify-icon></button>
+        </div>
+        
+        <div class="p-6 flex-1 overflow-y-auto custom-scrollbar flex flex-col items-center">
+            <div class="w-24 h-24 rounded-full border-2 border-neonPri p-1 relative mb-4 shadow-[0_0_20px_#B829E0]">
+                <img src="https://i.ibb.co/vCNyLNSL/x.jpg" class="w-full h-full rounded-full object-cover">
+                <div class="absolute bottom-1 right-1 w-4 h-4 bg-success rounded-full border-2 border-card"></div>
+            </div>
+            
+            <h3 class="text-xl font-semibold tracking-tight text-white">Diki</h3>
+            <p class="text-xs text-neonSec font-mono mb-4 tracking-widest">SYSTEM ARCHITECT</p>
+            
+            <div class="w-full grid grid-cols-3 gap-2 mb-6">
+                <div class="bg-surface rounded-lg p-2 text-center border border-white/5">
+                    <div class="text-lg font-semibold text-white">47</div>
+                    <div class="text-[0.6rem] text-textMuted uppercase">Tools</div>
+                </div>
+                <div class="bg-surface rounded-lg p-2 text-center border border-white/5">
+                    <div class="text-lg font-semibold text-white">12k</div>
+                    <div class="text-[0.6rem] text-textMuted uppercase">Users</div>
+                </div>
+                <div class="bg-surface rounded-lg p-2 text-center border border-white/5">
+                    <div class="text-lg font-semibold text-success">4.9</div>
+                    <div class="text-[0.6rem] text-textMuted uppercase">Rating</div>
+                </div>
+            </div>
+
+            <div class="w-full space-y-3">
+                <div class="bg-surface/50 p-3 rounded-lg border border-white/5 flex justify-between items-center group cursor-pointer hover:border-neonPri/30 transition-colors">
+                    <div class="flex items-center gap-3">
+                        <iconify-icon icon="solar:phone-calling-linear" class="text-textMuted group-hover:text-neonPri"></iconify-icon>
+                        <span class="text-xs font-mono">0895329700376</span>
+                    </div>
+                    <iconify-icon icon="solar:copy-linear" class="text-textMuted hover:text-white"></iconify-icon>
+                </div>
+                <div class="bg-surface/50 p-3 rounded-lg border border-white/5 flex justify-between items-center group cursor-pointer hover:border-success/30 transition-colors">
+                    <div class="flex items-center gap-3">
+                        <iconify-icon icon="solar:chat-round-line-linear" class="text-textMuted group-hover:text-success"></iconify-icon>
+                        <span class="text-xs">WA Channel: jailbreaker</span>
+                    </div>
+                    <iconify-icon icon="solar:link-linear" class="text-textMuted hover:text-white"></iconify-icon>
+                </div>
+            </div>
+
+            <button class="w-full mt-auto py-3 rounded-lg border border-danger/30 text-danger text-xs font-semibold hover:bg-danger hover:text-white transition-colors flex justify-center items-center gap-2">
+                <iconify-icon icon="solar:logout-2-linear"></iconify-icon> LOGOUT SYSTEM
+            </button>
+        </div>
+    </aside>
+
+    <!-- TOAST CONTAINER -->
+    <div id="toast-container" class="fixed bottom-4 right-4 z-[9999] flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ========================================== -->
+    <!-- JAVASCRIPT LOGIC -->
+    <!-- ========================================== -->
+    <script>
+        // Data Global
+        const STATE = {
+            isUnlocked: false,
+            currentView: 'view-dashboard',
+            musicPlaying: false,
+            currentTrack: 0,
+            dummyData: []
+        };
+
+        const tracks = [
+            { id: 'audio1', title: 'NETFLIX BRUTE V7 Theme', el: document.getElementById('audio1') },
+            { id: 'audio2', title: 'Neon Dreams', el: document.getElementById('audio2') }
+        ];
+
+        // --- UTILITIES ---
+        function formatTime(seconds) {
+            if(isNaN(seconds)) return "0:00";
+            const m = Math.floor(seconds / 60);
+            const s = Math.floor(seconds % 60);
+            return `${m}:${s < 10 ? '0' : ''}${s}`;
+        }
+
+        function showToast(msg, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            let colorClass = 'border-info text-info shadow-[0_0_10px_rgba(61,194,255,0.2)]';
+            let icon = 'solar:info-circle-linear';
+            if(type === 'success') { colorClass = 'border-success text-success shadow-[0_0_10px_rgba(0,255,178,0.2)]'; icon = 'solar:check-circle-linear'; }
+            if(type === 'error') { colorClass = 'border-danger text-danger shadow-[0_0_10px_rgba(255,59,111,0.2)]'; icon = 'solar:danger-circle-linear'; }
+
+            toast.className = `glass-panel border-l-2 bg-surface/90 px-4 py-3 rounded shadow-lg flex items-center gap-3 transform transition-all duration-300 translate-x-full opacity-0 ${colorClass}`;
+            toast.innerHTML = `<iconify-icon icon="${icon}" class="text-lg"></iconify-icon><span class="text-xs text-white">${msg}</span>`;
+            
+            container.appendChild(toast);
+            
+            // Animate in
+            setTimeout(() => { toast.classList.remove('translate-x-full', 'opacity-0'); }, 10);
+            
+            // Remove after 3s
+            setTimeout(() => {
+                toast.classList.add('translate-x-full', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        function switchView(viewId) {
+            document.getElementById(STATE.currentView).classList.add('hidden', 'opacity-0');
+            document.getElementById(STATE.currentView).classList.remove('flex');
+            
+            const newView = document.getElementById(viewId);
+            newView.classList.remove('hidden');
+            if(viewId === 'view-scanner') newView.classList.add('flex');
+            
+            // Trigger reflow
+            void newView.offsetWidth;
+            
+            newView.classList.remove('opacity-0', 'translate-y-4');
+            STATE.currentView = viewId;
+
+            if(viewId === 'view-scanner' && STATE.dummyData.length === 0) {
+                generateDummyData();
+                renderTable('all');
+                initCharts();
+            }
+        }
+
+        // --- CUSTOM CURSOR ---
+        const cursorDot = document.getElementById('cursor-dot');
+        const cursorRing = document.getElementById('cursor-ring');
+        
+        document.addEventListener('mousemove', (e) => {
+            cursorDot.style.left = e.clientX + 'px';
+            cursorDot.style.top = e.clientY + 'px';
+            
+            // Smooth follow for ring
+            setTimeout(() => {
+                cursorRing.style.left = e.clientX + 'px';
+                cursorRing.style.top = e.clientY + 'px';
+            }, 50);
+        });
+
+        document.addEventListener('mousedown', () => cursorRing.style.transform = 'translate(-50%, -50%) scale(0.8)');
+        document.addEventListener('mouseup', () => cursorRing.style.transform = 'translate(-50%, -50%) scale(1)');
+
+        // Hover effects on interactables
+        const interactables = document.querySelectorAll('button, input, a, .cursor-pointer');
+        interactables.forEach(el => {
+            el.addEventListener('mouseenter', () => {
+                cursorDot.style.background = '#B829E0';
+                cursorRing.style.borderColor = '#B829E0';
+                cursorRing.style.width = '40px';
+                cursorRing.style.height = '40px';
+            });
+            el.addEventListener('mouseleave', () => {
+                cursorDot.style.background = '#fff';
+                cursorRing.style.borderColor = 'rgba(184, 41, 224, 0.5)';
+                cursorRing.style.width = '30px';
+                cursorRing.style.height = '30px';
+            });
+        });
+
+        // --- PARTICLES INIT ---
+        particlesJS("particles-js", {
+            "particles": {
+                "number": { "value": 60, "density": { "enable": true, "value_area": 800 } },
+                "color": { "value": ["#6E2CF5", "#B829E0", "#FF0A9A"] },
+                "shape": { "type": "circle" },
+                "opacity": { "value": 0.5, "random": true, "anim": { "enable": true, "speed": 1, "opacity_min": 0.1, "sync": false } },
+                "size": { "value": 3, "random": true, "anim": { "enable": true, "speed": 2, "size_min": 0.1, "sync": false } },
+                "line_linked": { "enable": true, "distance": 150, "color": "#6E2CF5", "opacity": 0.2, "width": 1 },
+                "move": { "enable": true, "speed": 1, "direction": "none", "random": true, "straight": false, "out_mode": "out", "bounce": false }
+            },
+            "interactivity": {
+                "detect_on": "canvas",
+                "events": { "onhover": { "enable": true, "mode": "grab" }, "onclick": { "enable": true, "mode": "push" }, "resize": true },
+                "modes": { "grab": { "distance": 140, "line_linked": { "opacity": 0.5 } }, "push": { "particles_nb": 4 } }
+            },
+            "retina_detect": true
+        });
+
+        // --- ACCESS SYSTEM ---
+        document.getElementById('btn-unlock').addEventListener('click', handleLogin);
+        document.getElementById('access-key').addEventListener('keypress', (e) => { if(e.key === 'Enter') handleLogin(); });
+
+        function handleLogin() {
+            const key = document.getElementById('access-key').value;
+            const msg = document.getElementById('access-msg');
+            const card = document.getElementById('access-card');
+            const loadingBar = document.getElementById('loading-bar-container');
+            const bar = document.getElementById('loading-bar');
+            
+            if(key === 'XVXD-HTPO-YYZU-RTRA-RORT') {
+                msg.classList.remove('opacity-0');
+                msg.className = "text-xs mt-4 h-4 text-success opacity-100 transition-opacity font-mono";
+                msg.innerText = "> ACCESS GRANTED. DECRYPTING...";
+                
+                loadingBar.classList.remove('hidden');
+                setTimeout(() => { bar.style.width = '100%'; }, 50);
+
+                setTimeout(() => {
+                    document.getElementById('splash-screen').style.opacity = '0';
+                    setTimeout(() => {
+                        document.getElementById('splash-screen').classList.add('hidden');
+                        document.getElementById('main-app').classList.remove('hidden');
+                        // Trigger reflow
+                        void document.getElementById('main-app').offsetWidth;
+                        document.getElementById('main-app').style.opacity = '1';
+                        
+                        initDashboard();
+                        
+                        // Auto play music on login
+                        toggleMusic();
+                    }, 700);
+                }, 1500);
+            } else {
+                msg.classList.remove('opacity-0');
+                msg.className = "text-xs mt-4 h-4 text-danger opacity-100 transition-opacity font-mono";
+                msg.innerText = "> INVALID KEY. ACCESS DENIED.";
+                card.classList.add('animate-[shake_0.5s_ease-in-out]');
+                setTimeout(() => card.classList.remove('animate-[shake_0.5s_ease-in-out]'), 500);
+            }
+        }
+
+        // Add shake keyframe dynamically
+        const style = document.createElement('style');
+        style.innerHTML = `@keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-10px); } 75% { transform: translateX(10px); } }`;
+        document.head.appendChild(style);
+
+        // --- DASHBOARD INIT ---
+        function initDashboard() {
+            // Clock
+            setInterval(() => {
+                const now = new Date();
+                document.getElementById('server-time').innerText = now.toLocaleTimeString('en-US', {hour12:false});
+            }, 1000);
+
+            // Counter up
+            const counters = document.querySelectorAll('.counter');
+            counters.forEach(counter => {
+                const target = +counter.getAttribute('data-target');
+                const duration = 2000;
+                const increment = target / (duration / 16); // 60fps
+                
+                let current = 0;
+                const updateCounter = () => {
+                    current += increment;
+                    if(current < target) {
+                        counter.innerText = Math.ceil(current).toLocaleString();
+                        requestAnimationFrame(updateCounter);
+                    } else {
+                        counter.innerText = target.toLocaleString();
+                    }
+                };
+                updateCounter();
+            });
+        }
+
+        // --- MUSIC PLAYER ---
+        const btnPlay = document.getElementById('music-toggle');
+        const iconPlay = document.getElementById('music-icon');
+        const songTitle = document.getElementById('song-title');
+        const songTime = document.getElementById('song-time');
+        const progressBar = document.getElementById('progress-bar');
+        const progressContainer = document.getElementById('progress-container');
+        const volumeSlider = document.getElementById('volume-slider');
+        const vizBars = document.querySelectorAll('.viz-bar');
+
+        let vizInterval;
+
+        function toggleMusic() {
+            const currentAudio = tracks[STATE.currentTrack].el;
+            
+            if(STATE.musicPlaying) {
+                currentAudio.pause();
+                iconPlay.setAttribute('icon', 'solar:play-linear');
+                STATE.musicPlaying = false;
+                clearInterval(vizInterval);
+                vizBars.forEach(bar => bar.style.height = '10%'); // reset visualizer
+            } else {
+                // Ensure volume is set
+                currentAudio.volume = volumeSlider.value;
+                currentAudio.play().catch(e => console.log("Auto-play blocked, waiting for user interaction."));
+                iconPlay.setAttribute('icon', 'solar:pause-linear');
+                songTitle.innerText = tracks[STATE.currentTrack].title;
+                STATE.musicPlaying = true;
+                
+                // Simulated Visualizer
+                vizInterval = setInterval(() => {
+                    vizBars.forEach(bar => {
+                        bar.style.height = Math.floor(Math.random() * 80 + 20) + '%';
+                    });
+                }, 100);
+            }
+        }
+
+        btnPlay.addEventListener('click', toggleMusic);
+
+        volumeSlider.addEventListener('input', (e) => {
+            tracks.forEach(t => t.el.volume = e.target.value);
+        });
+
+        // Progress updates
+        tracks.forEach((trackObj, index) => {
+            const audio = trackObj.el;
+            
+            audio.addEventListener('timeupdate', () => {
+                if(STATE.currentTrack === index) {
+                    const progress = (audio.currentTime / audio.duration) * 100;
+                    progressBar.style.width = `${progress}%`;
+                    songTime.innerText = `${formatTime(audio.currentTime)} / ${formatTime(audio.duration)}`;
+                }
+            });
+
+            audio.addEventListener('ended', () => {
+                // Auto next
+                STATE.currentTrack = (STATE.currentTrack + 1) % tracks.length;
+                STATE.musicPlaying = false; // force toggle logic to start next
+                toggleMusic();
+            });
+        });
+
+        progressContainer.addEventListener('click', (e) => {
+            const audio = tracks[STATE.currentTrack].el;
+            const rect = progressContainer.getBoundingClientRect();
+            const percent = (e.clientX - rect.left) / rect.width;
+            audio.currentTime = percent * audio.duration;
+        });
+
+        // --- PROFILE SIDEBAR ---
+        const profileTrigger = document.getElementById('profile-trigger');
+        const profileSidebar = document.getElementById('profile-sidebar');
+        const profileOverlay = document.getElementById('profile-overlay');
+        const closeProfile = document.getElementById('close-profile');
+
+        function toggleProfile() {
+            const isHidden = profileSidebar.classList.contains('translate-x-full');
+            if(isHidden) {
+                profileOverlay.classList.remove('hidden');
+                setTimeout(() => profileOverlay.classList.remove('opacity-0'), 10);
+                profileSidebar.classList.remove('translate-x-full');
+            } else {
+                profileSidebar.classList.add('translate-x-full');
+                profileOverlay.classList.add('opacity-0');
+                setTimeout(() => profileOverlay.classList.add('hidden'), 300);
+            }
+        }
+
+        profileTrigger.addEventListener('click', toggleProfile);
+        closeProfile.addEventListener('click', toggleProfile);
+        profileOverlay.addEventListener('click', toggleProfile);
+
+        // --- DEEP SCANNER LOGIC (Menu 4) ---
+
+        // Dummy Data Generator
+        function generateDummyData() {
+            const domains = ['gmail.com', 'yahoo.com', 'hotmail.com', 'outlook.com', 'aol.com'];
+            const names = ['John', 'Jane', 'Michael', 'Sarah', 'David', 'Emma', 'Chris', 'Olivia'];
+            const plans = ['Premium Ultra', 'Standard', 'Basic HD', 'Trial', 'Premium'];
+            const countries = ['US', 'GB', 'CA', 'ID', 'JP', 'FR', 'DE', 'BR', 'AU'];
+            
+            for(let i=0; i<200; i++) {
+                const name = names[Math.floor(Math.random()*names.length)] + Math.floor(Math.random()*1000);
+                const r = Math.random();
+                let status = 'Dead';
+                if(r > 0.6) status = 'Live';
+                else if(r > 0.45) status = 'Error';
+                else if(r > 0.35) status = 'Cookie';
+
+                STATE.dummyData.push({
+                    id: i,
+                    email: `${name.toLowerCase()}@${domains[Math.floor(Math.random()*domains.length)]}`,
+                    pass: Math.random().toString(36).slice(-8) + '!!',
+                    status: status,
+                    plan: status === 'Live' ? plans[Math.floor(Math.random()*plans.length)] : '-',
+                    country: countries[Math.floor(Math.random()*countries.length)],
+                    hasCookie: (status === 'Cookie' || (status==='Live' && Math.random()>0.5))
+                });
+            }
+
+            // Update Tab counts
+            document.getElementById('tab-all-count').innerText = STATE.dummyData.length;
+            document.getElementById('tab-live-count').innerText = STATE.dummyData.filter(d=>d.status==='Live').length;
+            document.getElementById('tab-dead-count').innerText = STATE.dummyData.filter(d=>d.status==='Dead').length;
+            document.getElementById('tab-cookie-count').innerText = STATE.dummyData.filter(d=>d.status==='Cookie' || d.hasCookie).length;
+
+            // Update Live Counters
+            document.getElementById('count-live').innerText = STATE.dummyData.filter(d=>d.status==='Live').length;
+            document.getElementById('count-dead').innerText = STATE.dummyData.filter(d=>d.status==='Dead').length;
+            document.getElementById('count-cookie').innerText = STATE.dummyData.filter(d=>d.hasCookie).length;
+            document.getElementById('count-error').innerText = STATE.dummyData.filter(d=>d.status==='Error').length;
+        }
+
+        function renderTable(filter) {
+            const tbody = document.getElementById('results-table-body');
+            tbody.innerHTML = ''; // Clear
+
+            let data = STATE.dummyData;
+            if(filter === 'live') data = data.filter(d=>d.status==='Live');
+            if(filter === 'dead') data = data.filter(d=>d.status==='Dead');
+            if(filter === 'cookie') data = data.filter(d=>d.hasCookie);
+
+            // Render max 50 for performance in this demo
+            const displayData = data.slice(0, 50);
+
+            displayData.forEach(item => {
+                let statusClass = 'text-danger bg-danger/10 border-danger/20';
+                if(item.status === 'Live') statusClass = 'text-success bg-success/10 border-success/20';
+                if(item.status === 'Error') statusClass = 'text-warning bg-warning/10 border-warning/20';
+                if(item.status === 'Cookie') statusClass = 'text-neonPri bg-neonPri/10 border-neonPri/20';
+
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-white/5 transition-colors border-b border-white/5 group';
+                tr.innerHTML = `
+                    <td class="p-3 text-center"><input type="checkbox"></td>
+                    <td class="p-3 font-mono text-textSecondary">${item.email}</td>
+                    <td class="p-3 font-mono text-textMuted group-hover:text-white transition-colors blur-[2px] hover:blur-none cursor-pointer">${item.pass}</td>
+                    <td class="p-3">
+                        <span class="px-2 py-0.5 rounded text-[0.6rem] uppercase tracking-wider border ${statusClass}">${item.status}</span>
+                    </td>
+                    <td class="p-3 text-textMuted">${item.plan}</td>
+                    <td class="p-3">
+                        <span class="flex items-center gap-1"><iconify-icon icon="solar:map-point-linear"></iconify-icon> ${item.country}</span>
+                    </td>
+                    <td class="p-3 text-center">
+                        ${item.hasCookie ? '<iconify-icon icon="solar:check-circle-linear" class="text-neonPri"></iconify-icon>' : '-'}
+                    </td>
+                    <td class="p-3 text-right">
+                        <div class="flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                            <button class="p-1 rounded bg-surface hover:bg-surfaceHover text-info" title="View Details"><iconify-icon icon="solar:eye-linear"></iconify-icon></button>
+                            <button class="p-1 rounded bg-surface hover:bg-surfaceHover text-textMuted hover:text-white" title="Copy" onclick="showToast('Copied to clipboard')"><iconify-icon icon="solar:copy-linear"></iconify-icon></button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // Tab Logic
+        const tabs = document.querySelectorAll('[data-tab]');
+        tabs.forEach(tab => {
+            tab.addEventListener('click', (e) => {
+                tabs.forEach(t => {
+                    t.classList.remove('border-neonPri', 'text-white', 'bg-surfaceHover/50');
+                    t.classList.add('border-transparent', 'text-textMuted');
+                });
+                const t = e.currentTarget;
+                t.classList.remove('border-transparent', 'text-textMuted');
+                t.classList.add('border-neonPri', 'text-white', 'bg-surfaceHover/50');
+                
+                renderTable(t.getAttribute('data-tab'));
+            });
+        });
+
+        // Scanner Simulation
+        document.getElementById('btn-start-scan').addEventListener('click', () => {
+            showToast('Scan Sequence Initiated', 'success');
+            const circle = document.getElementById('scan-circle');
+            const percentText = document.getElementById('scan-percent');
+            
+            // Animate Circle
+            let p = 28;
+            const intv = setInterval(() => {
+                p += Math.random() * 2;
+                if(p >= 100) { p = 100; clearInterval(intv); showToast('Scan Completed', 'success'); }
+                
+                percentText.innerText = Math.floor(p) + '%';
+                // 283 is total dasharray. offset 0 is 100%.
+                const offset = 283 - (283 * p / 100);
+                circle.style.strokeDashoffset = offset;
+            }, 500);
+        });
+
+        // --- CHARTS INIT ---
+        function initCharts() {
+            Chart.defaults.color = '#8A7AA0';
+            Chart.defaults.font.family = 'JetBrains Mono';
+
+            const ctxPlan = document.getElementById('planChart').getContext('2d');
+            new Chart(ctxPlan, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Premium', 'Standard', 'Basic', 'Trial'],
+                    datasets: [{
+                        data: [45, 30, 15, 10],
+                        backgroundColor: ['#B829E0', '#3DC2FF', '#00FFB2', '#FF0A9A'],
+                        borderWidth: 0,
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'right', labels: { boxWidth: 10, font: { size: 10 } } }
+                    },
+                    cutout: '70%'
+                }
+            });
+        }
+
+    </script>
+
+</body></html>
